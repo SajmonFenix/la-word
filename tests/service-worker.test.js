@@ -91,7 +91,7 @@ test('service worker refreshes cached assets for the flat slider transition', ()
     'utf8'
   );
 
-  assert.match(source, /const CACHE = 'la-word-v17';/);
+  assert.match(source, /const CACHE = 'la-word-v18';/);
 });
 
 test('SKIP_WAITING message activates the waiting worker', () => {

@@ -69,9 +69,10 @@ export async function initApp(document = globalThis.document) {
   });
   const speech = createSpeech();
   document.documentElement.classList.toggle('no-speech', !speech.supported);
+  // The back of a card is the language being learned; that is the word worth hearing.
   const speakCard = (card) => {
     const deck = decks.active();
-    if (card && deck) speech.speak(card.front, deck.lang);
+    if (card && deck) speech.speak(card.back, deck.lang);
   };
   const study = createStudy({
     elements: {
@@ -200,7 +201,7 @@ export async function initApp(document = globalThis.document) {
   renderDeck();
   ui.onEditCard = editor.open;
   ui.onSpeak = speakCard;
-  // Turning a card to its translation reads the word aloud, unless the user switched that off.
+  // Turning a card to the foreign word reads it aloud, unless the user switched that off.
   ui.onFlip = (card, flipped) => { if (flipped && speech.autoEnabled()) speakCard(card); };
   ui.init();
   document.addEventListener('cards-change', () => ui.refresh());

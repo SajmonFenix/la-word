@@ -6,7 +6,7 @@ export function deckLabel(deck) {
 
 export function deckSummary(deck, count) {
   const cards = count === 1 ? 'karta' : count >= 2 && count <= 4 ? 'karty' : 'kariet';
-  return `${count} ${cards} · ${language(deck.lang).name} → ${language(deck.native).name}`;
+  return `${count} ${cards} · ${language(deck.native).name} → ${language(deck.lang).name}`;
 }
 
 export function getDeckDeleteCopy(deck, count) {
@@ -124,7 +124,7 @@ export function createDeckSheet({ elements, decks, cards, confirm, toast, onSwit
     const lang = elements.lang.value;
     const native = elements.native.value;
     if (!name) { setError('Zadaj názov balíčka.'); elements.name.focus(); return null; }
-    if (lang === native) { setError('Jazyk karty a prekladu musí byť iný.'); return null; }
+    if (lang === native) { setError('Jazyk, ktorý sa učíš, musí byť iný ako tvoj jazyk.'); return null; }
     if (editingId) {
       const updated = decks.update(editingId, { name, lang, native });
       onChange();

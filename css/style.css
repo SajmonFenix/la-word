@@ -1420,11 +1420,6 @@ body {
 
 /* ── Pronunciation ── */
 
-.splide__slide .card-front-actions {
-  position: absolute;
-  top: clamp(6px, 1.5vh, 12px);
-  right: clamp(6px, 1.5vh, 12px);
-}
 
 .btn-speak {
   width: clamp(28px, calc(var(--app-w) * 8 / 100), 38px);

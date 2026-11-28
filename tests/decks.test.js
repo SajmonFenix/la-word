@@ -55,10 +55,13 @@ test('decks normalize names and languages and never translate into the same lang
 
 test('the first load creates one deck from the old translation languages', () => {
   const { decks, localStorage } = makeDecks();
-  const list = decks.load({ source: 'de', target: 'sk' });
+  // The old settings translated the Slovak front into the Italian back.
+  const list = decks.load({ source: 'sk', target: 'it' });
   assert.equal(list.length, 1);
   assert.equal(list[0].name, DEFAULT_DECK_NAME);
-  assert.deepEqual(decks.translationLanguages(), { source: 'de', target: 'sk' });
+  assert.equal(list[0].native, 'sk');
+  assert.equal(list[0].lang, 'it');
+  assert.deepEqual(decks.translationLanguages(), { source: 'sk', target: 'it' });
   assert.equal(localStorage.getItem(ACTIVE_DECK_KEY), list[0].id);
   assert.equal(JSON.parse(localStorage.getItem(DECKS_KEY)).length, 1);
 });
@@ -66,7 +69,7 @@ test('the first load creates one deck from the old translation languages', () =>
 test('a new user without old languages starts with English to Slovak', () => {
   const { decks } = makeDecks();
   decks.load(null);
-  assert.deepEqual(decks.translationLanguages(), { source: 'en', target: 'sk' });
+  assert.deepEqual(decks.translationLanguages(), { source: 'sk', target: 'en' });
 });
 
 test('decks can be added, switched, renamed and removed, but never the last one', () => {
@@ -74,7 +77,7 @@ test('decks can be added, switched, renamed and removed, but never the last one'
   const [first] = decks.load(null);
   const spanish = decks.add({ name: 'Španielčina', lang: 'es', native: 'sk' });
   assert.ok(decks.setActive(spanish.id));
-  assert.deepEqual(decks.translationLanguages(), { source: 'es', target: 'sk' });
+  assert.deepEqual(decks.translationLanguages(), { source: 'sk', target: 'es' });
   assert.equal(decks.update(spanish.id, { name: 'ES' }).name, 'ES');
   assert.equal(decks.setActive('missing'), false);
 
@@ -86,6 +89,22 @@ test('decks can be added, switched, renamed and removed, but never the last one'
   assert.ok(decks.remove(spanish.id));
   assert.equal(decks.activeId(), first.id, 'removing the active deck falls back to another');
   assert.equal(decks.remove(first.id), false);
+});
+
+test('decks saved by the first release, learning Slovak, are turned the right way once', () => {
+  const { decks, localStorage } = makeDecks({
+    [DECKS_KEY]: JSON.stringify([
+      { id: 'a', name: 'Moje karty', lang: 'sk', native: 'it' },
+      { id: 'b', name: 'Nemčina', lang: 'de', native: 'sk' },
+    ]),
+  });
+  decks.load(null);
+  assert.deepEqual(decks.list().map((d) => [d.id, d.native, d.lang]), [['a', 'sk', 'it'], ['b', 'sk', 'de']]);
+  // Once migrated, a deck the user really set to learn Slovak stays as it is.
+  decks.update('b', { lang: 'sk', native: 'en' });
+  const again = createDecks({ localStorage });
+  again.load(null);
+  assert.equal(again.get('b').lang, 'sk');
 });
 
 test('an import replaces the decks and keeps its active deck when it exists', () => {
@@ -196,9 +215,9 @@ test('the slider and search only see the active deck', () => {
 
 test('deck labels count cards in Slovak and warn before deleting cards', () => {
   const deck = { name: 'Nemčina', lang: 'de', native: 'sk' };
-  assert.equal(deckSummary(deck, 1), '1 karta · Nemčina → Slovenčina');
-  assert.equal(deckSummary(deck, 3), '3 karty · Nemčina → Slovenčina');
-  assert.equal(deckSummary(deck, 5), '5 kariet · Nemčina → Slovenčina');
+  assert.equal(deckSummary(deck, 1), '1 karta · Slovenčina → Nemčina');
+  assert.equal(deckSummary(deck, 3), '3 karty · Slovenčina → Nemčina');
+  assert.equal(deckSummary(deck, 5), '5 kariet · Slovenčina → Nemčina');
   assert.match(getDeckDeleteCopy(deck, 4).message, /spolu s 4 kartami/);
   assert.doesNotMatch(getDeckDeleteCopy(deck, 0).message, /kart/);
 });

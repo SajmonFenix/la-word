@@ -163,7 +163,7 @@ test('a session reveals, grades, retries a missed card once and scores first tri
   assert.equal(recorded.length, 0, 'grading needs the answer shown first');
 
   study.reveal();
-  assert.deepEqual(spoken.at(-1), ['der Hund', 'de'], 'the German word is read on reveal');
+  assert.deepEqual(spoken.at(-1), ['pes', 'de'], 'the back, in the language learned, is read on reveal');
   await study.grade(true);
   study.reveal();
   await study.grade(false);
@@ -193,5 +193,8 @@ test('reverse direction asks with the translation; nothing due offers practice',
   assert.ok(study.start({ all: true }));
   assert.equal(elements.prompt.textContent, 'pes');
   assert.equal(elements.answer.textContent, 'der Hund');
-  assert.ok(elements.speakPrompt.classList.contains('hidden'), 'the word is not given away before the answer');
+  assert.ok(!elements.speakPrompt.classList.contains('hidden'), 'in reverse the foreign word is shown, so it can be heard');
+  study.setDirection('forward');
+  study.start({ all: true });
+  assert.ok(elements.speakPrompt.classList.contains('hidden'), 'forward: hearing it early would give the answer away');
 });

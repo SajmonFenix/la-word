@@ -2,13 +2,16 @@ import { isLanguage } from './languages.js';
 
 export const DECKS_KEY = 'laword_decks';
 export const ACTIVE_DECK_KEY = 'laword_active_deck';
+export const DECKS_VERSION_KEY = 'laword_decks_version';
+const DECKS_VERSION = '2';
 export const DEFAULT_DECK_NAME = 'Moje karty';
 export const DECK_NAME_MAX = 40;
 const FALLBACK_LANGUAGES = { lang: 'en', native: 'sk' };
 
 /**
- * A deck is one language being learned: `lang` is the language of the word
- * on the front, `native` the language of the translation on the back.
+ * A deck is one language being learned. The front of a card is in the
+ * learner's own language (`native`), the back in the language being learned
+ * (`lang`): you see your word and recall the foreign one.
  */
 export function normalizeDeck(value, { now = () => Date.now(), id } = {}) {
   if (!value || typeof value !== 'object') throw new Error('Invalid deck');
@@ -66,14 +69,25 @@ export function createDecks({
      */
     load(legacyLanguages = null) {
       items = read();
+      // Version 1 (one afternoon in November 2026) put the learned language on the front.
+      // The app is for Slovak speakers, so a deck that "learns Slovak" was really the other way round.
+      let version = null;
+      try { version = localStorage.getItem(DECKS_VERSION_KEY); } catch { /* none */ }
+      if (version !== DECKS_VERSION) {
+        items = items.map((deck) => (deck.lang === 'sk' && deck.native !== 'sk'
+          ? { ...deck, lang: deck.native, native: 'sk' }
+          : deck));
+        try { localStorage.setItem(DECKS_VERSION_KEY, DECKS_VERSION); } catch { /* retried next load */ }
+      }
       if (items.length === 0) {
         const source = legacyLanguages?.source;
         const target = legacyLanguages?.target;
         items = [normalizeDeck({
           id: generateId(),
           name: DEFAULT_DECK_NAME,
-          lang: isLanguage(source) ? source : FALLBACK_LANGUAGES.lang,
-          native: isLanguage(target) ? target : FALLBACK_LANGUAGES.native,
+          // The old settings translated the front (source) into the back (target).
+          native: isLanguage(source) ? source : FALLBACK_LANGUAGES.native,
+          lang: isLanguage(target) ? target : FALLBACK_LANGUAGES.lang,
         }, { now })];
       }
       let stored = null;
@@ -91,12 +105,12 @@ export function createDecks({
     active: () => decks.get(activeId),
     activeId: () => activeId,
 
-    /** Translation languages of the active deck, in the shape translation.js expects. */
+    /** The front (own language) is translated into the back (language learned). */
     translationLanguages() {
       const deck = decks.active();
       return deck
-        ? { source: deck.lang, target: deck.native }
-        : { source: FALLBACK_LANGUAGES.lang, target: FALLBACK_LANGUAGES.native };
+        ? { source: deck.native, target: deck.lang }
+        : { source: FALLBACK_LANGUAGES.native, target: FALLBACK_LANGUAGES.lang };
     },
 
     setActive(id) {

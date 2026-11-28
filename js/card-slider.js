@@ -94,10 +94,8 @@ export function createCardSlider({
       });
       return speak;
     };
-    const frontActions = document.createElement('div');
-    frontActions.className = 'card-front-actions';
-    frontActions.append(speakButton());
-    front.append(frontText, hint, frontActions);
+    // Only the back speaks: it holds the foreign word, which the front must not give away.
+    front.append(frontText, hint);
     backActions.append(speakButton(), edit);
     back.append(backText, backActions);
     card.append(front, back);

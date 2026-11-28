@@ -112,14 +112,15 @@ export function createStudy({
     elements.hint.textContent = side === 'front' ? card.hint || '' : '';
     elements.hint.classList.toggle('hidden', !(side === 'front' && card.hint));
     elements.answer.textContent = answer;
-    elements.promptLang.textContent = language(side === 'front' ? deck?.lang : deck?.native).name;
-    elements.answerLang.textContent = language(side === 'front' ? deck?.native : deck?.lang).name;
+    // Front = own language, back = the language being learned.
+    elements.promptLang.textContent = language(side === 'front' ? deck?.native : deck?.lang).name;
+    elements.answerLang.textContent = language(side === 'front' ? deck?.lang : deck?.native).name;
     elements.card.classList.remove('revealed');
     elements.reveal.classList.remove('hidden');
     elements.grade.classList.add('hidden');
     revealed = false;
-    // The word in the language being learned can always be heard; in reverse only once revealed.
-    elements.speakPrompt.classList.toggle('hidden', !speech.supported || side !== 'front');
+    // The foreign word can be heard as soon as it is on screen: at once in reverse, after the reveal otherwise.
+    elements.speakPrompt.classList.toggle('hidden', !speech.supported || side !== 'back');
     show('card');
   }
 
@@ -138,7 +139,7 @@ export function createStudy({
   function speakWord() {
     const card = queue[index];
     const deck = decks.active();
-    if (card && deck) speech.speak(card.front, deck.lang);
+    if (card && deck) speech.speak(card.back, deck.lang);
   }
 
   function reveal() {

@@ -66,10 +66,11 @@ la-word/
 {
   id: "d…",
   name: "Nemčina",
-  lang: "de",     // jazyk slova na prednej strane (aj výslovnosť)
-  native: "sk",   // jazyk prekladu na zadnej strane
+  native: "sk",   // môj jazyk: predná strana karty
+  lang: "it",     // jazyk, ktorý sa učím: zadná strana (preklad), číta sa nahlas
   createdAt: 1700000000000
 }
 ```
-Automatický preklad používa jazyky aktívneho balíčka. Záloha (`la-carta-backup`, verzia 1)
+Predná strana je vo vlastnom jazyku (napr. „ahoj“), zadná v učenom jazyku („Salve“).
+Automatický preklad prekladá prednú stranu (`native`) do zadnej (`lang`) podľa aktívneho balíčka. Záloha (`la-carta-backup`, verzia 1)
 obsahuje voliteľne `decks` a `activeDeckId`.

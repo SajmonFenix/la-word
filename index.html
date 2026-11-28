@@ -138,8 +138,8 @@
       <div class="study-options">
         <span class="study-label">Smer</span>
         <div class="segmented" role="group" aria-label="Smer učenia">
-          <button type="button" data-direction="forward">Slovo → preklad</button>
-          <button type="button" data-direction="reverse">Preklad → slovo</button>
+          <button type="button" data-direction="forward">Môj jazyk → cudzí</button>
+          <button type="button" data-direction="reverse">Cudzí → môj jazyk</button>
           <button type="button" data-direction="mixed">Náhodne</button>
         </div>
         <label class="settings-toggle study-toggle">
@@ -200,12 +200,12 @@
           <input type="text" id="input-deck-name" maxlength="40" autocomplete="off" required placeholder="napr. Nemčina – zvieratá">
         </div>
         <div class="form-group">
-          <label for="select-deck-lang">Učím sa (slovo na karte)</label>
-          <select id="select-deck-lang"></select>
+          <label for="select-deck-native">Môj jazyk (predná strana karty)</label>
+          <select id="select-deck-native"></select>
         </div>
         <div class="form-group">
-          <label for="select-deck-native">Prekladám do (zadná strana)</label>
-          <select id="select-deck-native"></select>
+          <label for="select-deck-lang">Učím sa (zadná strana karty, číta sa nahlas)</label>
+          <select id="select-deck-lang"></select>
         </div>
         <p id="deck-form-error" class="form-feedback form-feedback-error hidden"></p>
         <div class="form-actions">
@@ -252,13 +252,13 @@
         <button class="settings-back" type="button">← Nastavenia</button>
         <h3 class="settings-detail-title">Výslovnosť</h3>
         <div class="settings-toggle">
-          <span>Čítať slovo nahlas pri otočení karty</span>
+          <span>Pri otočení karty prečítať preklad nahlas</span>
           <label class="toggle">
             <input type="checkbox" id="toggle-speak" checked>
             <span class="toggle-slider"></span>
           </label>
         </div>
-        <p class="settings-info">Slovo sa prečíta v jazyku balíčka. Vypni, ak sa chceš učiť potichu. Tlačidlo 🔊 na karte funguje vždy.</p>
+        <p class="settings-info">Zadná strana karty sa prečíta v jazyku, ktorý sa učíš. Vypni, ak sa chceš učiť potichu. Tlačidlo 🔊 na zadnej strane karty funguje vždy.</p>
         <p id="speech-unsupported" class="settings-info hidden">Tento prehliadač čítanie nahlas nepodporuje.</p>
       </div>
 
