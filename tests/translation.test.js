@@ -79,3 +79,20 @@ test('translation controller fills the back input and restores its button', asyn
   assert.equal(elements.button.disabled, false);
   assert.equal(elements.button.innerHTML, TRANSLATE_ICON);
 });
+
+test('translating again replaces a filled translation instead of wiping it', async () => {
+  const elements = {
+    frontInput: { value: 'dom', focus() {} },
+    backInput: { value: 'stará hodnota' },
+    button: { textContent: '', innerHTML: '', disabled: false },
+    feedback: { textContent: '', classList: { toggle() {} } },
+  };
+  const { createTranslationController } = await import('../js/translation.js');
+  const controller = createTranslationController({
+    elements,
+    storage: { loadTranslationSettings: () => ({ source: 'sk', target: 'en' }) },
+    fetchFn: async () => ({ ok: true, json: async () => ({ responseData: { translatedText: 'house' } }) }),
+  });
+  await controller.translate();
+  assert.equal(elements.backInput.value, 'house');
+});

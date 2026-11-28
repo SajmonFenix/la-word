@@ -32,6 +32,7 @@ export function createBackupController({
   refreshSettings,
   confirm,
   toast,
+  onImported = async () => {},
 }) {
   return {
     async importText(text) {
@@ -47,6 +48,7 @@ export function createBackupController({
 
         const imported = await storage.importData(text, applySettings);
         await cards.init();
+        await onImported(imported);
         refreshSettings();
         toast(`Importovaných kariet: ${imported.cards.length}.`);
         return true;

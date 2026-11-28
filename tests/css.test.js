@@ -62,7 +62,7 @@ test('bottom navigation uses a stable three-button center group', () => {
 
   assert.match(centerRule, /display:\s*flex/);
   assert.match(centerRule, /left:\s*50%/);
-  assert.match(addRule, /clamp\(80px,\s*23vw,\s*104px\)/);
-  assert.match(sideRule, /clamp\(48px,\s*14vw,\s*62px\)/);
+  assert.match(addRule, /clamp\(80px,\s*calc\(var\(--app-w\) \* 23 \/ 100\),\s*104px\)/);
+  assert.match(sideRule, /clamp\(48px,\s*calc\(var\(--app-w\) \* 14 \/ 100\),\s*62px\)/);
   assert.doesNotMatch(css, /\.card-favorite\s*\{/);
 });

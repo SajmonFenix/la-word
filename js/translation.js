@@ -28,11 +28,7 @@ export function createTranslationController({ elements, storage, fetchFn }) {
         elements.frontInput.focus();
         return;
       }
-      if (elements.backInput.value.trim()) {
-        elements.backInput.value = '';
-        return;
-      }
-
+      // A filled translation is replaced by a fresh one, never just wiped.
       setFeedback('Prekladám...', 'muted');
       elements.button.textContent = '...';
       elements.button.disabled = true;

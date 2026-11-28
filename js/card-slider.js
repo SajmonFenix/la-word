@@ -3,6 +3,7 @@ import {
   reconcileCurrentIndex,
   wrapIndex,
 } from './slider-window.js';
+import { inkFor } from './color.js';
 
 export const LAST_CARD_KEY = 'laword_last_card_id';
 export const SWIPE_DISTANCE = 70;
@@ -64,6 +65,10 @@ export function createCardSlider({
     backText.textContent = entry.card.back;
     front.style.background = entry.card.color;
     back.style.background = entry.card.color;
+    // Light pastel cards get dark text; white text only where it reads.
+    const ink = inkFor(entry.card.color);
+    front.style.color = ink;
+    back.style.color = ink;
     slide.dataset.index = String(entry.index);
     slide.dataset.offset = String(entry.offset);
     slide.classList.toggle('is-active', entry.offset === 0);

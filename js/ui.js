@@ -1,5 +1,6 @@
 import { cards } from './cards.js';
 import { createCardSlider } from './card-slider.js';
+import { decks } from './decks.js';
 
 const STORAGE_KEY_SHOW_ARROWS = 'laword_show_arrows';
 
@@ -8,6 +9,7 @@ export function createUI({
   slider = null,
   document = globalThis.document,
   localStorage = globalThis.localStorage,
+  getDeckId = () => null,
 } = {}) {
   let sliderController = slider;
   let onEditCard = null;
@@ -34,6 +36,13 @@ export function createUI({
     return sliderController;
   }
 
+  /** The cards on screen: the active deck's, and only its favorites in that view. */
+  function visibleCards() {
+    const deckId = getDeckId();
+    const inDeck = cardsModel.getAll().filter(c => !deckId || c.deckId === deckId);
+    return favoritesActive ? inDeck.filter(c => c.favorite) : inDeck;
+  }
+
   function updateEmptyState(items) {
     const isEmpty = items.length === 0;
     const showFavoritesEmpty = favoritesActive && isEmpty;
@@ -41,6 +50,8 @@ export function createUI({
 
     document.getElementById('empty-state')
       .classList.toggle('hidden', !showGeneralEmpty);
+    // Without cards the counter, arrows and favorites switch have nothing to act on.
+    document.getElementById('app')?.classList.toggle('is-empty', showGeneralEmpty);
     document.getElementById('card-area')
       .classList.toggle('hidden', isEmpty);
 
@@ -84,9 +95,9 @@ export function createUI({
 
   const api = {
     init() {
-      const items = cardsModel.getAll();
-      showArrows = localStorage.getItem(STORAGE_KEY_SHOW_ARROWS) !== 'false';
       favoritesActive = false;
+      const items = visibleCards();
+      showArrows = localStorage.getItem(STORAGE_KEY_SHOW_ARROWS) !== 'false';
       api.toggleArrows(showArrows, { persist: false });
       getSlider().setOnEditCard((card) => onEditCard?.(card));
       getSlider().setOnStateChange(handleSliderState);
@@ -98,12 +109,23 @@ export function createUI({
 
     refresh(options = {}) {
       if (!initialized) return;
-      const allCards = cardsModel.getAll();
-      const items = favoritesActive ? allCards.filter(c => c.favorite) : allCards;
+      const items = visibleCards();
       const preferredId = options.preferredId
         ?? getSlider().getCurrentCardId();
       getSlider().setCards(items, { preferredId });
       updateEmptyState(items);
+    },
+
+    getVisibleCards: () => visibleCards(),
+
+    /** Another deck: back to all its cards, starting at its first one. */
+    switchDeck() {
+      favoritesActive = false;
+      if (!initialized) return;
+      const items = visibleCards();
+      getSlider().setCards(items, { preferredId: items[0]?.id ?? null });
+      updateEmptyState(items);
+      syncFavoriteControls();
     },
 
     showCard: (id) => getSlider().showCard(id),
@@ -169,4 +191,4 @@ export function createUI({
   return api;
 }
 
-export const ui = createUI();
+export const ui = createUI({ getDeckId: () => decks.activeId() });

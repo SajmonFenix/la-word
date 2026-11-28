@@ -1,3 +1,5 @@
+import { normalizeDecks } from './decks.js';
+
 const STORAGE_KEY = 'laword_cards';
 const BACKUP_KEY = 'laword_cards_backup';
 const FONT_SIZE_KEY = 'laword_fontSize';
@@ -133,7 +135,7 @@ const storage = {
     }
   },
 
-  exportData(cards, settings, now = new Date()) {
+  exportData(cards, settings, now = new Date(), decks = null) {
     const payload = {
       format: BACKUP_FORMAT,
       version: BACKUP_VERSION,
@@ -141,6 +143,11 @@ const storage = {
       cards: this._normalizeCards(cards),
       settings: this._normalizeBackupSettings(settings)
     };
+    // Optional, so older versions of the app still read the backup and just ignore it.
+    if (decks) {
+      payload.decks = normalizeDecks(decks.list);
+      payload.activeDeckId = decks.activeId ?? null;
+    }
     return JSON.stringify(payload, null, 2);
   },
 
@@ -150,6 +157,8 @@ const storage = {
        return {
          cards: this._normalizeCards(value),
          settings: null,
+         decks: null,
+         activeDeckId: null,
          legacy: true
        };
      }
@@ -164,6 +173,8 @@ const storage = {
        settings: value.settings === undefined
          ? null
          : this._normalizeBackupSettings(value.settings),
+       decks: value.decks === undefined ? null : normalizeDecks(value.decks),
+       activeDeckId: typeof value.activeDeckId === 'string' ? value.activeDeckId : null,
        legacy: false
      };
    },
@@ -195,7 +206,7 @@ const storage = {
         const favorite = Boolean(card.favorite);
         const createdAt = Number.isFinite(card.createdAt) ? card.createdAt : now();
 
-        return {
+        const normalized = {
           id: id || this._generateId(),
           front,
           hint: String(card.hint || '').trim(),
@@ -204,6 +215,10 @@ const storage = {
           favorite,
           createdAt
         };
+        // Cards from before decks have no deck; the app assigns them one on load.
+        const deckId = String(card.deckId || '').replace(/[^a-z0-9_-]/gi, '');
+        if (deckId) normalized.deckId = deckId;
+        return normalized;
      });
    },
 

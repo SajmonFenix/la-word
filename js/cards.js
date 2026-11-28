@@ -28,7 +28,7 @@ const cards = {
     return this._items.find(c => c.id === id) || null;
   },
 
-  async add({ front, hint, back, color }) {
+  async add({ front, hint, back, color, deckId }) {
     return this._commitMutation(() => {
       const card = {
         id: generateId(),
@@ -39,6 +39,7 @@ const cards = {
         favorite: false,
         createdAt: now()
       };
+      if (deckId) card.deckId = deckId;
       this._items.push(card);
       return card;
     });
@@ -64,6 +65,36 @@ const cards = {
 
   count() {
     return this._items.length;
+  },
+
+  /** Cards whose deck is unknown (older cards, a deleted deck) move to `deckId`. */
+  async adoptOrphans(validDeckIds, deckId) {
+    const valid = new Set(validDeckIds);
+    if (this._items.every(card => valid.has(card.deckId))) return 0;
+    let moved = 0;
+    await this._commitMutation(() => {
+      this._items = this._items.map((card) => {
+        if (valid.has(card.deckId)) return card;
+        moved += 1;
+        return { ...card, deckId };
+      });
+    });
+    return moved;
+  },
+
+  async deleteDeck(deckId) {
+    if (!this._items.some(card => card.deckId === deckId)) return 0;
+    let removed = 0;
+    await this._commitMutation(() => {
+      const kept = this._items.filter(card => card.deckId !== deckId);
+      removed = this._items.length - kept.length;
+      this._items = kept;
+    });
+    return removed;
+  },
+
+  countByDeck(deckId) {
+    return this._items.filter(card => card.deckId === deckId).length;
   },
 
   async _commitMutation(mutate) {

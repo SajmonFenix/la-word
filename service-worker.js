@@ -1,4 +1,4 @@
-const CACHE = 'la-word-v16';
+const CACHE = 'la-word-v17';
 const APP_SHELL = [
   './',
   './index.html',
@@ -16,6 +16,10 @@ const APP_SHELL = [
   './js/settings.js',
   './js/backup.js',
   './js/card-editor.js',
+  './js/color.js',
+  './js/languages.js',
+  './js/decks.js',
+  './js/deck-sheet.js',
   './js/app.js',
   './manifest.json',
   './icons/icon-192.png',

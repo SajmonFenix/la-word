@@ -9,6 +9,9 @@ import { createTranslationController } from './translation.js';
 import { createSettingsController } from './settings.js';
 import { applyBackupSettings, collectBackupSettings, createBackupController } from './backup.js';
 import { createCardEditor } from './card-editor.js';
+import { decks } from './decks.js';
+import { createDeckSheet } from './deck-sheet.js';
+import { language } from './languages.js';
 
 export function getRequiredElement(document, id) {
   const element = document.getElementById(id);
@@ -24,13 +27,14 @@ export async function initApp(document = globalThis.document) {
   });
   const translation = createTranslationController({
     elements: { frontInput: $('input-front'), backInput: $('input-back'), button: $('btn-translate'), feedback: $('translation-feedback') },
-    storage, fetchFn: globalThis.fetch.bind(globalThis),
+    // Each deck translates between its own two languages.
+    storage: { loadTranslationSettings: () => decks.translationLanguages() },
+    fetchFn: globalThis.fetch.bind(globalThis),
   });
   const settings = createSettingsController({
     elements: {
       frontValue: $('front-size-value'), backValue: $('back-size-value'),
       frontPreview: $('front-preview'), backPreview: $('back-preview'),
-      sourceSelect: $('select-source-lang'), targetSelect: $('select-target-lang'),
     },
     storage, root: document.documentElement,
   });
@@ -41,6 +45,7 @@ export async function initApp(document = globalThis.document) {
       backInput: $('input-back'), colorPicker: $('color-picker'),
     },
     cards, ui, confirm: feedback.confirm, toast: feedback.toast, translation,
+    getDeckId: () => decks.activeId(),
   });
   const search = createSearchController({
     elements: {
@@ -53,6 +58,31 @@ export async function initApp(document = globalThis.document) {
     storage, cards,
     applySettings: (value) => applyBackupSettings(value, storage, ui),
     refreshSettings: settings.refresh, confirm: feedback.confirm, toast: feedback.toast,
+    onImported: async (imported) => {
+      if (imported.decks?.length) decks.replaceAll(imported.decks, imported.activeDeckId);
+      await adoptOrphans();
+      showActiveDeck();
+    },
+  });
+  const renderDeck = () => {
+    const deck = decks.active();
+    if (!deck) return;
+    $('deck-flag').textContent = language(deck.lang).flag;
+    $('deck-name').textContent = deck.name;
+    $('empty-deck-name').textContent = deck.name;
+  };
+  const showActiveDeck = () => { renderDeck(); search.close(); ui.switchDeck(); };
+  // Cards from before decks, or from a deck an import dropped, join the active deck.
+  const adoptOrphans = () => cards.adoptOrphans(decks.list().map((deck) => deck.id), decks.activeId())
+    .catch((error) => console.error('Karty sa nepodarilo priradiť balíčku:', error));
+  const deckSheet = createDeckSheet({
+    elements: {
+      overlay: $('deck-overlay'), title: $('deck-title'), listView: $('deck-view-list'), list: $('deck-list'),
+      form: $('deck-form'), name: $('input-deck-name'), lang: $('select-deck-lang'), native: $('select-deck-native'),
+      error: $('deck-form-error'), save: $('btn-deck-save'), remove: $('btn-deck-delete'),
+    },
+    decks, cards, confirm: feedback.confirm, toast: feedback.toast,
+    onSwitch: showActiveDeck, onChange: renderDeck,
   });
   const showSettingsView = (name) => {
     $('settings-menu').classList.toggle('hidden', name !== 'menu');
@@ -67,6 +97,7 @@ export async function initApp(document = globalThis.document) {
   });
 
   $('btn-add').addEventListener('click', () => editor.open());
+  $('btn-empty-add').addEventListener('click', () => editor.open());
   $('btn-cancel').addEventListener('click', editor.close);
   $('btn-delete').addEventListener('click', editor.remove);
   $('card-form').addEventListener('submit', editor.submit);
@@ -86,8 +117,6 @@ export async function initApp(document = globalThis.document) {
   $('toggle-arrows').addEventListener('change', (event) => ui.toggleArrows(event.target.checked));
   [['btn-front-minus', 'front', -1], ['btn-front-plus', 'front', 1], ['btn-back-minus', 'back', -1], ['btn-back-plus', 'back', 1]]
     .forEach(([id, type, direction]) => $(id).addEventListener('click', () => settings.adjustFontSize(type, direction)));
-  $('select-source-lang').addEventListener('change', settings.changeLanguages);
-  $('select-target-lang').addEventListener('change', settings.changeLanguages);
   $('btn-settings').addEventListener('click', () => {
     $('toggle-arrows').checked = ui.getShowArrows();
     settings.refresh(); showSettingsView('menu'); $('settings-overlay').classList.remove('hidden');
@@ -97,7 +126,8 @@ export async function initApp(document = globalThis.document) {
   document.querySelectorAll('[data-settings-view]').forEach((button) => button.addEventListener('click', () => showSettingsView(button.dataset.settingsView)));
   document.querySelectorAll('.settings-back').forEach((button) => button.addEventListener('click', () => showSettingsView('menu')));
   $('btn-export').addEventListener('click', () => {
-    const blob = new Blob([storage.exportData(cards.getAll(), collectBackupSettings(storage, ui))], { type: 'application/json' });
+    const deckBackup = { list: decks.list(), activeId: decks.activeId() };
+    const blob = new Blob([storage.exportData(cards.getAll(), collectBackupSettings(storage, ui), new Date(), deckBackup)], { type: 'application/json' });
     const url = URL.createObjectURL(blob); const link = document.createElement('a');
     link.href = url; link.download = 'la-carta-backup.json'; link.click(); URL.revokeObjectURL(url);
   });
@@ -112,7 +142,19 @@ export async function initApp(document = globalThis.document) {
   $('btn-update-app').addEventListener('click', () => { $('update-banner').classList.add('hidden'); updates.apply(); });
   bindDismissibleSheet($('modal-overlay'), $('modal'), editor.close);
   bindDismissibleSheet($('settings-overlay'), $('settings-modal'), closeSettings);
+  bindDismissibleSheet($('deck-overlay'), $('deck-modal'), deckSheet.close);
+  $('btn-deck').addEventListener('click', deckSheet.open);
+  $('btn-deck-close').addEventListener('click', deckSheet.close);
+  $('btn-deck-new').addEventListener('click', () => deckSheet.openForm());
+  $('btn-deck-cancel').addEventListener('click', deckSheet.showList);
+  $('btn-deck-delete').addEventListener('click', deckSheet.remove);
+  $('deck-form').addEventListener('submit', deckSheet.submit);
+  $('deck-overlay').addEventListener('click', (event) => { if (event.target === event.currentTarget) deckSheet.close(); });
   await cards.init();
+  // Someone who already has cards keeps the languages they translated with; a new user starts English → Slovak.
+  decks.load(cards.count() > 0 ? storage.loadTranslationSettings() : null);
+  await adoptOrphans();
+  renderDeck();
   ui.onEditCard = editor.open;
   ui.init();
   document.addEventListener('cards-change', () => ui.refresh());

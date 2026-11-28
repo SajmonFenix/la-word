@@ -29,6 +29,8 @@ export function createSettingsController({ elements, storage, root }) {
   }
 
   function renderLanguages() {
+    // Languages now live on each deck; the settings screen may not show them.
+    if (!elements.sourceSelect || !elements.targetSelect) return;
     elements.sourceSelect.value = translation.source;
     elements.targetSelect.value = translation.target;
   }

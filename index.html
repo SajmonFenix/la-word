@@ -18,7 +18,12 @@
   </div>
   <div id="app">
     <header id="header">
-      <h1>La Carta</h1>
+      <h1 class="sr-only">La Carta</h1>
+      <button id="btn-deck" class="deck-switch" type="button" aria-haspopup="dialog" aria-label="Zmeniť balíček">
+        <span id="deck-flag" class="deck-flag" aria-hidden="true">🌐</span>
+        <span id="deck-name" class="deck-name">Moje karty</span>
+        <svg class="deck-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
       <div class="header-actions" id="header-actions">
         <button id="btn-search" aria-label="Hľadať"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>
         <button id="btn-settings" aria-label="Nastavenia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -39,8 +44,8 @@
         </div>
       </div>
       <div class="nav-bottom" id="nav-bottom">
-        <button id="btn-prev" class="nav-arrow" aria-label="Predchádzajúca karta">‹</button>
         <div class="nav-center">
+          <button id="btn-prev" class="nav-arrow" type="button" aria-label="Predchádzajúca karta">‹</button>
           <button
             id="btn-favorites-view"
             class="nav-secondary"
@@ -62,12 +67,14 @@
             aria-label="Pridať kartu medzi obľúbené"
             aria-pressed="false"
           >☆</button>
+          <button id="btn-next" class="nav-arrow" type="button" aria-label="Ďalšia karta">›</button>
         </div>
-        <button id="btn-next" class="nav-arrow" aria-label="Ďalšia karta">›</button>
       </div>
       <div id="empty-state" class="hidden">
-        <p>Zatiaľ nemáš žiadne karty.</p>
-        <p>Klikni na tlačidlo nižšie a pridaj prvú kartu!</p>
+        <div class="empty-illustration" aria-hidden="true"><span></span><span></span><span></span></div>
+        <h2 class="empty-title">Prázdny balíček</h2>
+        <p>V balíčku <strong id="empty-deck-name">Moje karty</strong> zatiaľ nie sú žiadne karty.</p>
+        <button id="btn-empty-add" type="button">Pridať prvú kartu</button>
       </div>
       <div id="favorites-empty-state" class="hidden">
         <p>Zatiaľ si nepridal žiadne obľúbené karty.</p>
@@ -110,6 +117,42 @@
     </div>
   </div>
 
+  <div id="deck-overlay" class="hidden">
+    <div id="deck-modal" role="dialog" aria-modal="true" aria-labelledby="deck-title">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="settings-header">
+        <h2 id="deck-title">Balíčky</h2>
+        <button id="btn-deck-close" class="settings-close-icon" type="button" aria-label="Zavrieť balíčky">✕</button>
+      </div>
+
+      <div id="deck-view-list">
+        <ul id="deck-list" class="deck-list"></ul>
+        <button id="btn-deck-new" class="deck-new" type="button"><span aria-hidden="true">＋</span> Nový balíček</button>
+      </div>
+
+      <form id="deck-form" class="hidden" novalidate>
+        <div class="form-group">
+          <label for="input-deck-name">Názov balíčka</label>
+          <input type="text" id="input-deck-name" maxlength="40" autocomplete="off" required placeholder="napr. Nemčina – zvieratá">
+        </div>
+        <div class="form-group">
+          <label for="select-deck-lang">Učím sa (slovo na karte)</label>
+          <select id="select-deck-lang"></select>
+        </div>
+        <div class="form-group">
+          <label for="select-deck-native">Prekladám do (zadná strana)</label>
+          <select id="select-deck-native"></select>
+        </div>
+        <p id="deck-form-error" class="form-feedback form-feedback-error hidden"></p>
+        <div class="form-actions">
+          <button type="button" id="btn-deck-delete" class="btn-danger hidden">Vymazať</button>
+          <button type="button" id="btn-deck-cancel" class="btn-secondary">Zrušiť</button>
+          <button type="submit" id="btn-deck-save" class="btn-primary">Vytvoriť</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="settings-overlay" class="hidden">
     <div id="settings-modal">
       <div class="sheet-handle" aria-hidden="true"></div>
@@ -119,11 +162,6 @@
       </div>
 
       <div id="settings-menu" class="settings-view">
-        <button class="settings-menu-item" type="button" data-settings-view="translation" aria-label="Preklad">
-          <span>Preklad</span>
-          <small>Jazyky automatického prekladu</small>
-          <span class="settings-menu-arrow" aria-hidden="true"></span>
-        </button>
         <button class="settings-menu-item" type="button" data-settings-view="font" aria-label="Písmo">
           <span>Písmo</span>
           <small>Veľkosť textu na kartách</small>
@@ -139,33 +177,6 @@
           <small>Zálohovanie kariet</small>
           <span class="settings-menu-arrow" aria-hidden="true"></span>
         </button>
-      </div>
-
-      <div id="settings-view-translation" class="settings-view settings-detail hidden">
-        <button class="settings-back" type="button">← Nastavenia</button>
-        <h3 class="settings-detail-title">Preklad</h3>
-        <div class="translation-controls">
-          <label for="select-source-lang">
-            Z jazyka
-            <select id="select-source-lang">
-              <option value="sk">Slovenčina</option>
-              <option value="en">Angličtina</option>
-              <option value="de">Nemčina</option>
-              <option value="es">Španielčina</option>
-              <option value="it">Taliančina</option>
-            </select>
-          </label>
-          <label for="select-target-lang">
-            Do jazyka
-            <select id="select-target-lang">
-              <option value="sk">Slovenčina</option>
-              <option value="en">Angličtina</option>
-              <option value="de">Nemčina</option>
-              <option value="es">Španielčina</option>
-              <option value="it">Taliančina</option>
-            </select>
-          </label>
-        </div>
       </div>
 
       <div id="settings-view-font" class="settings-view settings-detail hidden">

@@ -21,6 +21,10 @@ la-word/
 │   ├── app.js            # Inicializácia, eventy, routing
 │   ├── cards.js          # CRUD operácie s kartami
 │   ├── storage.js        # IndexedDB + localStorage persistence
+│   ├── decks.js          # Balíčky (jazyk karty + jazyk prekladu), localStorage
+│   ├── deck-sheet.js     # Prepínanie a úprava balíčkov
+│   ├── languages.js      # Zoznam jazykov (kód, slovenský názov, vlajka)
+│   ├── color.js          # Čitateľná farba textu podľa farby karty
 │   └── ui.js             # DOM manipulácia, vlastný slider, renderovanie
 ├── docs/superpowers/     # Špecifikácie a plány
 ├── AGENTS.md
@@ -42,6 +46,21 @@ la-word/
   hint: "pomôcka",        // voliteľné
   back: "translation",    // zadná strana (preklad)
   color: "#4A90D9",       // farba karty
+  deckId: "d…",           // balíček; staré karty bez neho sa pri štarte priradia
   createdAt: 1700000000000
 }
 ```
+
+## Deck dátová štruktúra
+```js
+// localStorage `laword_decks` (pole), aktívny balíček `laword_active_deck`
+{
+  id: "d…",
+  name: "Nemčina",
+  lang: "de",     // jazyk slova na prednej strane (aj výslovnosť)
+  native: "sk",   // jazyk prekladu na zadnej strane
+  createdAt: 1700000000000
+}
+```
+Automatický preklad používa jazyky aktívneho balíčka. Záloha (`la-carta-backup`, verzia 1)
+obsahuje voliteľne `decks` a `activeDeckId`.

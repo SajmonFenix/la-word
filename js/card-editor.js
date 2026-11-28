@@ -29,6 +29,7 @@ export function createCardEditor({
   confirm,
   toast,
   translation,
+  getDeckId = () => null,
 }) {
   let editingId = null;
   let selectedColor = COLORS[0];
@@ -92,8 +93,9 @@ export function createCardEditor({
       return;
     }
 
+    const deckId = getDeckId();
     const result = await runCardMutation(
-      () => cards.add(card),
+      () => cards.add(deckId ? { ...card, deckId } : card),
       'Kartu sa nepodarilo uložiť.',
       toast
     );

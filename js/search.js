@@ -12,6 +12,8 @@ export function findCardIndex(items, query) {
 }
 
 export function createSearchController({ elements, cards, ui, setTimer }) {
+  // Search what is on screen, so the index found is the slide shown.
+  const searchable = () => ui.getVisibleCards?.() ?? cards.getAll();
   function close() {
     elements.headerActions.classList.remove('hidden');
     elements.searchBar.classList.add('hidden');
@@ -28,7 +30,7 @@ export function createSearchController({ elements, cards, ui, setTimer }) {
     },
     close,
     search() {
-      const items = cards.getAll();
+      const items = searchable();
       const query = elements.input.value;
       if (!query.trim()) {
         elements.feedback.textContent = 'Zadaj hľadaný výraz';

@@ -70,6 +70,10 @@ test('install precaches the shell without activating the worker', async () => {
     './js/settings.js',
     './js/backup.js',
     './js/card-editor.js',
+    './js/color.js',
+    './js/languages.js',
+    './js/decks.js',
+    './js/deck-sheet.js',
     './js/app.js',
     './manifest.json',
     './icons/icon-192.png',
@@ -83,7 +87,7 @@ test('service worker refreshes cached assets for the flat slider transition', ()
     'utf8'
   );
 
-  assert.match(source, /const CACHE = 'la-word-v16';/);
+  assert.match(source, /const CACHE = 'la-word-v17';/);
 });
 
 test('SKIP_WAITING message activates the waiting worker', () => {
