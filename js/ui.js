@@ -13,6 +13,8 @@ export function createUI({
 } = {}) {
   let sliderController = slider;
   let onEditCard = null;
+  let onFlip = null;
+  let onSpeak = null;
   let showArrows = true;
   let initialized = false;
   let favoritesActive = false;
@@ -101,6 +103,8 @@ export function createUI({
       api.toggleArrows(showArrows, { persist: false });
       getSlider().setOnEditCard((card) => onEditCard?.(card));
       getSlider().setOnStateChange(handleSliderState);
+      getSlider().setOnFlip?.((card, flipped) => onFlip?.(card, flipped));
+      getSlider().setOnSpeak?.((card) => onSpeak?.(card));
       getSlider().init(items);
       initialized = true;
       updateEmptyState(items);
@@ -185,6 +189,16 @@ export function createUI({
   Object.defineProperty(api, 'onEditCard', {
     set(callback) {
       onEditCard = callback;
+    },
+  });
+  Object.defineProperty(api, 'onFlip', {
+    set(callback) {
+      onFlip = callback;
+    },
+  });
+  Object.defineProperty(api, 'onSpeak', {
+    set(callback) {
+      onSpeak = callback;
     },
   });
 

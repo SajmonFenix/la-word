@@ -25,6 +25,7 @@
         <svg class="deck-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
       </button>
       <div class="header-actions" id="header-actions">
+        <button id="btn-study" class="btn-study" type="button" aria-label="Učiť sa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9.5 12 5l10 4.5-10 4.5L2 9.5z"/><path d="M6 11.5v4.5c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.5"/><path d="M22 9.5v5"/></svg><span>Učiť sa</span></button>
         <button id="btn-search" aria-label="Hľadať"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>
         <button id="btn-settings" aria-label="Nastavenia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
       </div>
@@ -117,6 +118,69 @@
     </div>
   </div>
 
+  <div id="study-overlay" class="hidden" role="dialog" aria-modal="true" aria-labelledby="study-heading">
+    <div class="study-top">
+      <button id="btn-study-close" class="study-close" type="button" aria-label="Ukončiť učenie">✕</button>
+      <div class="study-bar" aria-hidden="true"><i id="study-bar"></i></div>
+      <span id="study-progress" class="study-progress"></span>
+    </div>
+
+    <section id="study-view-start" class="study-view">
+      <p id="study-deck" class="study-eyebrow"></p>
+      <h2 id="study-heading" class="study-title">Učenie</h2>
+      <div class="study-stats">
+        <div class="study-stat streak"><b id="study-streak">0</b><span id="study-streak-label">dní v rade</span><i aria-hidden="true">🔥</i></div>
+        <div class="study-stat"><b id="study-mastered">0</b><span>ovládam</span></div>
+        <div class="study-stat"><b id="study-learning">0</b><span>učím sa</span></div>
+        <div class="study-stat"><b id="study-new">0</b><span>nové</span></div>
+      </div>
+      <p id="study-today" class="study-note"></p>
+      <div class="study-options">
+        <span class="study-label">Smer</span>
+        <div class="segmented" role="group" aria-label="Smer učenia">
+          <button type="button" data-direction="forward">Slovo → preklad</button>
+          <button type="button" data-direction="reverse">Preklad → slovo</button>
+          <button type="button" data-direction="mixed">Náhodne</button>
+        </div>
+        <label class="settings-toggle study-toggle">
+          <span>Zamiešať poradie</span>
+          <span class="toggle"><input type="checkbox" id="toggle-study-shuffle" checked><span class="toggle-slider"></span></span>
+        </label>
+      </div>
+      <p id="study-due" class="study-due"></p>
+      <button id="btn-study-start" class="study-primary" type="button">Začať</button>
+      <button id="btn-study-practice" class="study-secondary hidden" type="button">Precvičiť všetky karty</button>
+    </section>
+
+    <section id="study-view-card" class="study-view hidden">
+      <div id="study-card" class="study-card">
+        <span id="study-prompt-lang" class="study-lang"></span>
+        <p id="study-prompt" class="study-prompt"></p>
+        <p id="study-hint" class="study-hint hidden"></p>
+        <div class="study-answer-wrap">
+          <span id="study-answer-lang" class="study-lang"></span>
+          <p id="study-answer" class="study-answer"></p>
+        </div>
+        <button id="btn-study-speak" class="study-speak" type="button" aria-label="Prečítať slovo nahlas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
+      </div>
+      <button id="btn-study-reveal" class="study-primary" type="button">Ukázať odpoveď</button>
+      <div id="study-grade" class="study-grade hidden">
+        <button id="btn-study-unknown" class="grade-unknown" type="button"><b>✗</b> Neviem</button>
+        <button id="btn-study-known" class="grade-known" type="button"><b>✓</b> Viem</button>
+      </div>
+    </section>
+
+    <section id="study-view-done" class="study-view hidden">
+      <div class="study-done-badge" aria-hidden="true">🎉</div>
+      <h2 class="study-title">Kolo hotové</h2>
+      <p class="study-score"><b id="study-result-score">0 / 0</b><span>vedel si</span></p>
+      <p id="study-result-text" class="study-note"></p>
+      <p id="study-result-streak" class="study-note strong"></p>
+      <button id="btn-study-again" class="study-primary" type="button">Ďalšie kolo</button>
+      <button id="btn-study-done" class="study-secondary" type="button">Späť ku kartám</button>
+    </section>
+  </div>
+
   <div id="deck-overlay" class="hidden">
     <div id="deck-modal" role="dialog" aria-modal="true" aria-labelledby="deck-title">
       <div class="sheet-handle" aria-hidden="true"></div>
@@ -162,6 +226,11 @@
       </div>
 
       <div id="settings-menu" class="settings-view">
+        <button class="settings-menu-item" type="button" data-settings-view="speech" aria-label="Výslovnosť">
+          <span>Výslovnosť</span>
+          <small>Čítanie slov nahlas</small>
+          <span class="settings-menu-arrow" aria-hidden="true"></span>
+        </button>
         <button class="settings-menu-item" type="button" data-settings-view="font" aria-label="Písmo">
           <span>Písmo</span>
           <small>Veľkosť textu na kartách</small>
@@ -177,6 +246,20 @@
           <small>Zálohovanie kariet</small>
           <span class="settings-menu-arrow" aria-hidden="true"></span>
         </button>
+      </div>
+
+      <div id="settings-view-speech" class="settings-view settings-detail hidden">
+        <button class="settings-back" type="button">← Nastavenia</button>
+        <h3 class="settings-detail-title">Výslovnosť</h3>
+        <div class="settings-toggle">
+          <span>Čítať slovo nahlas pri otočení karty</span>
+          <label class="toggle">
+            <input type="checkbox" id="toggle-speak" checked>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <p class="settings-info">Slovo sa prečíta v jazyku balíčka. Vypni, ak sa chceš učiť potichu. Tlačidlo 🔊 na karte funguje vždy.</p>
+        <p id="speech-unsupported" class="settings-info hidden">Tento prehliadač čítanie nahlas nepodporuje.</p>
       </div>
 
       <div id="settings-view-font" class="settings-view settings-detail hidden">

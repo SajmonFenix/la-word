@@ -1,6 +1,7 @@
-# la-word — Flashcard Learning App
+# La Carta — aplikácia na učenie slovíčok
 
-PWA aplikácia na učenie sa slovíčok pomocou otočných kartičiek.
+PWA aplikácia na učenie sa slovíčok pomocou otočných kartičiek. Aplikácia sa volá **La Carta**;
+`la-word` je len názov repozitára (a prefix kľúčov v úložisku, ktorý sa kvôli existujúcim dátam nemení).
 
 ## Stack
 - Vanilla HTML/CSS/JS (žiadny framework)
@@ -8,6 +9,7 @@ PWA aplikácia na učenie sa slovíčok pomocou otočných kartičiek.
 - localStorage ako fallback a záloha
 - Service Worker pre offline režim
 - MyMemory API pre automatický preklad
+- Web Speech API (speechSynthesis) pre výslovnosť
 
 ## Struktúra projektu
 ```
@@ -25,6 +27,10 @@ la-word/
 │   ├── deck-sheet.js     # Prepínanie a úprava balíčkov
 │   ├── languages.js      # Zoznam jazykov (kód, slovenský názov, vlajka)
 │   ├── color.js          # Čitateľná farba textu podľa farby karty
+│   ├── srs.js            # Opakovanie v intervaloch (Leitner, 6 úrovní)
+│   ├── study.js          # Režim učenia: Viem / Neviem, smer, zamiešanie
+│   ├── stats.js          # Štatistiky a séria dní (localStorage `laword_stats`)
+│   ├── speech.js         # Výslovnosť, prepínač `laword_speak_on_flip`
 │   └── ui.js             # DOM manipulácia, vlastný slider, renderovanie
 ├── docs/superpowers/     # Špecifikácie a plány
 ├── AGENTS.md
@@ -47,6 +53,9 @@ la-word/
   back: "translation",    // zadná strana (preklad)
   color: "#4A90D9",       // farba karty
   deckId: "d…",           // balíček; staré karty bez neho sa pri štarte priradia
+  box: 0,                 // učenie: úroveň 0–5 (od 3 = ovládam), voliteľné
+  due: 1700000000000,     // učenie: kedy je karta znova na rade, voliteľné
+  reviews: 0, lapses: 0,  // učenie: počet opakovaní a „neviem“, voliteľné
   createdAt: 1700000000000
 }
 ```

@@ -218,6 +218,11 @@ const storage = {
         // Cards from before decks have no deck; the app assigns them one on load.
         const deckId = String(card.deckId || '').replace(/[^a-z0-9_-]/gi, '');
         if (deckId) normalized.deckId = deckId;
+        // Learning progress, written by the study mode; absent on cards never studied.
+        if (Number.isInteger(card.box) && card.box >= 0) normalized.box = Math.min(card.box, 5);
+        if (Number.isFinite(card.due)) normalized.due = card.due;
+        if (Number.isInteger(card.reviews) && card.reviews >= 0) normalized.reviews = card.reviews;
+        if (Number.isInteger(card.lapses) && card.lapses >= 0) normalized.lapses = card.lapses;
         return normalized;
      });
    },

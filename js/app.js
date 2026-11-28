@@ -12,6 +12,9 @@ import { createCardEditor } from './card-editor.js';
 import { decks } from './decks.js';
 import { createDeckSheet } from './deck-sheet.js';
 import { language } from './languages.js';
+import { createSpeech } from './speech.js';
+import { stats } from './stats.js';
+import { createStudy } from './study.js';
 
 export function getRequiredElement(document, id) {
   const element = document.getElementById(id);
@@ -63,6 +66,29 @@ export async function initApp(document = globalThis.document) {
       await adoptOrphans();
       showActiveDeck();
     },
+  });
+  const speech = createSpeech();
+  document.documentElement.classList.toggle('no-speech', !speech.supported);
+  const speakCard = (card) => {
+    const deck = decks.active();
+    if (card && deck) speech.speak(card.front, deck.lang);
+  };
+  const study = createStudy({
+    elements: {
+      overlay: $('study-overlay'),
+      views: { start: $('study-view-start'), card: $('study-view-card'), done: $('study-view-done') },
+      progress: $('study-progress'), bar: $('study-bar'), deck: $('study-deck'),
+      streak: $('study-streak'), streakLabel: $('study-streak-label'), mastered: $('study-mastered'),
+      learning: $('study-learning'), fresh: $('study-new'), today: $('study-today'), due: $('study-due'),
+      directionButtons: [...document.querySelectorAll('[data-direction]')], shuffle: $('toggle-study-shuffle'),
+      start: $('btn-study-start'), practice: $('btn-study-practice'),
+      card: $('study-card'), prompt: $('study-prompt'), hint: $('study-hint'), answer: $('study-answer'),
+      promptLang: $('study-prompt-lang'), answerLang: $('study-answer-lang'), speakPrompt: $('btn-study-speak'),
+      reveal: $('btn-study-reveal'), grade: $('study-grade'),
+      resultScore: $('study-result-score'), resultText: $('study-result-text'), resultStreak: $('study-result-streak'),
+      again: $('btn-study-again'),
+    },
+    cards, decks, stats, speech, toast: feedback.toast,
   });
   const renderDeck = () => {
     const deck = decks.active();
@@ -119,6 +145,9 @@ export async function initApp(document = globalThis.document) {
     .forEach(([id, type, direction]) => $(id).addEventListener('click', () => settings.adjustFontSize(type, direction)));
   $('btn-settings').addEventListener('click', () => {
     $('toggle-arrows').checked = ui.getShowArrows();
+    $('toggle-speak').checked = speech.autoEnabled();
+    $('toggle-speak').disabled = !speech.supported;
+    $('speech-unsupported').classList.toggle('hidden', speech.supported);
     settings.refresh(); showSettingsView('menu'); $('settings-overlay').classList.remove('hidden');
   });
   $('btn-settings-close').addEventListener('click', closeSettings);
@@ -144,6 +173,20 @@ export async function initApp(document = globalThis.document) {
   bindDismissibleSheet($('settings-overlay'), $('settings-modal'), closeSettings);
   bindDismissibleSheet($('deck-overlay'), $('deck-modal'), deckSheet.close);
   $('btn-deck').addEventListener('click', deckSheet.open);
+  $('btn-study').addEventListener('click', study.open);
+  $('btn-study-close').addEventListener('click', study.close);
+  $('btn-study-done').addEventListener('click', study.close);
+  $('btn-study-start').addEventListener('click', () => study.start());
+  $('btn-study-again').addEventListener('click', () => study.start());
+  $('btn-study-practice').addEventListener('click', () => study.start({ all: true }));
+  $('btn-study-reveal').addEventListener('click', study.reveal);
+  $('study-card').addEventListener('click', study.reveal);
+  $('btn-study-speak').addEventListener('click', (event) => { event.stopPropagation(); study.speakWord(); });
+  $('btn-study-known').addEventListener('click', () => study.grade(true));
+  $('btn-study-unknown').addEventListener('click', () => study.grade(false));
+  $('toggle-study-shuffle').addEventListener('change', (event) => study.setShuffle(event.target.checked));
+  document.querySelectorAll('[data-direction]').forEach((button) => button.addEventListener('click', () => study.setDirection(button.dataset.direction)));
+  $('toggle-speak').addEventListener('change', (event) => speech.setAutoEnabled(event.target.checked));
   $('btn-deck-close').addEventListener('click', deckSheet.close);
   $('btn-deck-new').addEventListener('click', () => deckSheet.openForm());
   $('btn-deck-cancel').addEventListener('click', deckSheet.showList);
@@ -156,6 +199,9 @@ export async function initApp(document = globalThis.document) {
   await adoptOrphans();
   renderDeck();
   ui.onEditCard = editor.open;
+  ui.onSpeak = speakCard;
+  // Turning a card to its translation reads the word aloud, unless the user switched that off.
+  ui.onFlip = (card, flipped) => { if (flipped && speech.autoEnabled()) speakCard(card); };
   ui.init();
   document.addEventListener('cards-change', () => ui.refresh());
   const recovery = storage.consumeRecoveryNotice();

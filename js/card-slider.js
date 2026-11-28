@@ -10,6 +10,7 @@ export const SWIPE_DISTANCE = 70;
 export const SWIPE_VELOCITY = 0.45;
 export const AXIS_LOCK_DISTANCE = 8;
 
+export const SPEAKER_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
 const PENCIL_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>';
 
 export function createCardSlider({
@@ -25,6 +26,8 @@ export function createCardSlider({
   let currentIndex = -1;
   let onEditCard = null;
   let onStateChange = null;
+  let onFlip = null;
+  let onSpeak = null;
   let phase = 'idle';
   let drag = null;
   let axis = null;
@@ -79,8 +82,23 @@ export function createCardSlider({
       event.stopPropagation();
       onEditCard?.(entry.card);
     });
-    front.append(frontText, hint);
-    backActions.append(edit);
+    const speakButton = () => {
+      const speak = document.createElement('button');
+      speak.className = 'btn-speak';
+      speak.type = 'button';
+      speak.innerHTML = SPEAKER_SVG;
+      speak.setAttribute('aria-label', 'Prečítať slovo nahlas');
+      speak.addEventListener('click', (event) => {
+        event.stopPropagation();
+        onSpeak?.(entry.card);
+      });
+      return speak;
+    };
+    const frontActions = document.createElement('div');
+    frontActions.className = 'card-front-actions';
+    frontActions.append(speakButton());
+    front.append(frontText, hint, frontActions);
+    backActions.append(speakButton(), edit);
     back.append(backText, backActions);
     card.append(front, back);
     slide.append(card);
@@ -304,6 +322,7 @@ export function createCardSlider({
     const card = event.target.closest?.('.card');
     if (slide?.classList.contains('is-active') && card) {
       card.classList.toggle('flipped');
+      onFlip?.(items[currentIndex], card.classList.contains('flipped'));
     }
   }
 
@@ -349,6 +368,12 @@ export function createCardSlider({
     },
     setOnStateChange(callback) {
       onStateChange = callback;
+    },
+    setOnFlip(callback) {
+      onFlip = callback;
+    },
+    setOnSpeak(callback) {
+      onSpeak = callback;
     },
     destroy() {
       unbindEvents();
